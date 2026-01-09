@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FISHINGSTOCK — Магазин Рибальського Спорядження</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+        
+        :root {
+            --brand-blue: #0c4a6e;
+            --brand-orange: #f97316;
+            --brand-orange-hover: #ea580c;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            animation: marquee 40s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 100%);
+        }
+
+        .text-gradient-orange {
+            background: linear-gradient(to r, #fb923c, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .badge-pop {
+            animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const Icon = ({ name, size = 24, className = "", strokeWidth = 2, fill = "none" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={className} strokeWidth={strokeWidth} fill={fill}></i>;
+        };
+
+        const App = () => {
+            const [scrolled, setScrolled] = useState(false);
+            const [lang, setLang] = useState('UA');
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [cartCount, setCartCount] = useState(0);
+            const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                const handleMouseMove = (e) => {
+                    if (window.innerWidth > 768) {
+                        const x = (e.clientX - window.innerWidth / 2) / 30;
+                        const y = (e.clientY - window.innerHeight / 2) / 30;
+                        setMousePos({ x, y });
+                    }
+                };
+                window.addEventListener('scroll', handleScroll);
+                window.addEventListener('mousemove', handleMouseMove);
+                return () => {
+                    window.removeEventListener('scroll', handleScroll);
+                    window.removeEventListener('mousemove', handleMouseMove);
+                };
+            }, []);
+
+            const addToCart = () => {
+                setCartCount(prev => prev + 1);
+            };
+
+            const justDropped = [
+                { id: 1, brand: 'SHIMANO', name: 'Котушка Shimano 21 Ultegra C2000S', price: '₴5,450', image: 'https://images.unsplash.com/photo-1622321458266-963b516738f6?q=80&w=400' },
+                { id: 2, brand: 'DAIWA', name: 'Вудлище Daiwa Fuego Camo Spin 2.40m', price: '₴3,200', image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=400' },
+                { id: 3, brand: 'JACKALL', name: 'Воблер Jackall Magallon 113SP', price: '₴840', image: 'https://images.unsplash.com/photo-1611000607216-963b516738f6?q=80&w=400' },
+                { id: 4, brand: 'FAVORITE', name: 'Вудлище Favorite Skyline NEW SKLS-842MH', price: '₴6,100', image: 'https://images.unsplash.com/photo-1516937941344-00b4e0337589?q=80&w=400' },
+                { id: 5, brand: 'SUNLINE', name: 'Шнур Sunline Siglon PE X8 150m Light Green', price: '₴750', image: 'https://images.unsplash.com/photo-1623126867022-7798361f67f6?q=80&w=400' },
+                { id: 6, brand: 'KEITECH', name: 'Силікон Keitech Easy Shiner 3"', price: '₴245', image: 'https://images.unsplash.com/photo-1599056377758-00b4e0337589?q=80&w=400' }
+            ];
+
+            const mainCategories = [
+                "ВУДЛИЩА", "КОТУШКИ", "ПРИМАНКИ", "ШНУРИ", "РОЗХІДНИКИ", "РОДБІЛДІНГ", "ЗИМОВА РИБАЛКА", "ОДЯГ, ВЗУТТЯ"
+            ];
+
+            const categoryMarquee = [
+                { name: 'ВУДЛИЩА', image: 'https://images.unsplash.com/photo-1516937941344-00b4e0337589?q=80&w=300' },
+                { name: 'КОТУШКИ', image: 'https://images.unsplash.com/photo-1622321458266-963b516738f6?q=80&w=300' },
+                { name: 'ПРИМАНКИ', image: 'https://images.unsplash.com/photo-1611000607216-963b516738f6?q=80&w=300' },
+                { name: 'ШНУРИ', image: 'https://images.unsplash.com/photo-1623126867022-7798361f67f6?q=80&w=300' },
+                { name: 'РОЗХІДНИКИ', image: 'https://images.unsplash.com/photo-1584471826849-291e44b8455b?q=80&w=300' },
+                { name: 'РОДБІЛДІНГ', image: 'https://images.unsplash.com/photo-1615821057963-556007646608?q=80&w=300' },
+                { name: 'ЗИМОВА РИБАЛКА', image: 'https://images.unsplash.com/photo-1643286036186-677350010305?q=80&w=300' },
+                { name: 'ОДЯГ, ВЗУТТЯ', image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=300' },
+                { name: 'ЗНИЖКИ', image: 'https://images.unsplash.com/photo-1599056377758-00b4e0337589?q=80&w=300', highlight: 'red' },
+                { name: 'БРЕНДИ', image: 'https://images.unsplash.com/photo-1520639889313-7247c7bb2542?q=80&w=300', highlight: 'blue' }
+            ];
+
+            return (
+                <div className={`min-h-screen bg-white text-slate-900 selection:bg-orange-500 selection:text-white tracking-tight overflow-x-hidden ${isMenuOpen ? 'h-screen overflow-hidden' : ''}`}>
+                    
+                    {/* Mobile Sidebar */}
+                    <div className={`fixed inset-0 bg-slate-900/60 z-[100] backdrop-blur-sm transition-opacity duration-300 ${isMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setIsMenuOpen(false)}></div>
+                    <aside className={`fixed top-0 left-0 h-full w-[85%] max-w-sm bg-white z-[101] shadow-2xl transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                        <div className="p-6 flex flex-col h-full">
+                            <div className="flex justify-between items-center mb-10 border-b border-slate-100 pb-6">
+                                <span className="text-2xl font-black italic tracking-tighter text-sky-900">FISHINGSTOCK</span>
+                                <button onClick={() => setIsMenuOpen(false)} className="p-2 hover:bg-slate-100 rounded-full transition-colors"><Icon name="x" size={28} /></button>
+                            </div>
+                            <nav className="flex flex-col gap-6 overflow-y-auto no-scrollbar pb-10">
+                                {mainCategories.map(cat => (
+                                    <a key={cat} href="#" className="text-lg font-black italic uppercase tracking-widest border-b border-slate-50 pb-3 hover:text-orange-500 transition-colors">{cat}</a>
+                                ))}
+                                <a href="#" className="text-lg font-black italic uppercase tracking-widest text-red-600">ЗНИЖКИ</a>
+                                <a href="#" className="text-lg font-black italic uppercase tracking-widest text-sky-700">БРЕНДИ</a>
+                            </nav>
+                        </div>
+                    </aside>
+
+                    {/* 1. Top Promo Bar */}
+                    <header className="border-b border-slate-100 relative z-[70] bg-slate-50">
+                        <div className="max-w-[1800px] mx-auto flex justify-between items-center py-2 px-4 md:px-6 text-[10px] font-medium text-slate-500">
+                            <div className="flex items-center gap-4">
+                                {['INT', 'MEG', 'ALTA'].map(l => (
+                                    <span key={l} className="font-bold tracking-widest cursor-pointer hover:text-sky-900 transition-colors uppercase">{l}</span>
+                                ))}
+                            </div>
+                            <div className="flex items-center gap-6">
+                                <div className="hidden lg:flex items-center gap-5 border-r border-slate-200 pr-6 uppercase text-[9px]">
+                                    {["Про нас", "Риболовам", "Оптовим клієнтам", "Блоги"].map(item => (
+                                        <a key={item} href="#" className="hover:text-orange-500 transition-colors">{item}</a>
+                                    ))}
+                                </div>
+                                <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-2 font-bold">
+                                        <button onClick={() => setLang('UA')} className={`${lang === 'UA' ? 'text-sky-900' : 'text-slate-300'}`}>UA</button>
+                                        <span className="text-slate-200">/</span>
+                                        <button onClick={() => setLang('RU')} className={`${lang === 'RU' ? 'text-sky-900' : 'text-slate-300'}`}>RU</button>
+                                    </div>
+                                    <a href="tel:+380931000849" className="flex items-center gap-2 text-slate-700 hover:text-orange-600 transition-colors font-bold whitespace-nowrap">
+                                        <Icon name="phone" size={12} className="text-orange-500" />
+                                        <span className="hidden sm:inline">+38 (093) 1000-849</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* 2. Main Navigation */}
+                    <nav className={`sticky top-0 z-50 transition-all border-b border-slate-100 bg-white shadow-sm ${scrolled ? 'py-2' : 'py-4 md:py-6'}`}>
+                        <div className="max-w-[1800px] mx-auto px-4 md:px-6 flex items-center justify-between">
+                            <div className="flex items-center gap-4 w-1/4 lg:w-1/3">
+                                <button onClick={() => setIsMenuOpen(true)} className="p-2 lg:hidden text-sky-900"><Icon name="menu" size={28} /></button>
+                                <div className="relative hidden lg:block w-full max-w-[350px]">
+                                    <Icon name="search" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <input type="text" placeholder="Пошук снастей..." className="w-full bg-slate-50 border border-slate-100 focus:border-orange-200 focus:bg-white focus:ring-4 focus:ring-orange-50 rounded-md py-2.5 pl-10 pr-4 text-sm outline-none transition-all font-medium" />
+                                </div>
+                                <button className="lg:hidden p-2 text-slate-500"><Icon name="search" size={24} /></button>
+                            </div>
+
+                            <div className="text-2xl md:text-5xl font-black italic tracking-tighter text-sky-950 text-center">FISHINGSTOCK</div>
+
+                            <div className="w-1/4 lg:w-1/3 flex items-center justify-end gap-3 md:gap-6">
+                                <button className="hidden sm:flex items-center gap-2 group"><Icon name="user" size={24} className="text-slate-400 group-hover:text-sky-700 transition-colors" /><span className="hidden xl:block text-[11px] font-black uppercase tracking-wider italic text-sky-900">Вхід</span></button>
+                                <button className="relative p-2 text-slate-400 hover:text-sky-700 transition-colors"><Icon name="git-compare" size={24} /></button>
+                                <button className="relative p-2 text-slate-400 hover:text-red-500 transition-colors"><Icon name="heart" size={24} /></button>
+                                
+                                {/* Updated Cart Button: Icon Only + Dynamic Badge */}
+                                <button className="relative p-3 bg-sky-950 text-white rounded-full hover:bg-orange-600 transition-all transform active:scale-90 group shadow-lg">
+                                    <Icon name="shopping-bag" size={22} />
+                                    {cartCount > 0 && (
+                                        <span className="absolute -top-1 -right-1 bg-orange-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm badge-pop">
+                                            {cartCount}
+                                        </span>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Desktop Categories */}
+                        <div className="hidden lg:flex max-w-[1800px] mx-auto px-6 py-4 items-center justify-center border-t border-slate-50 mt-4">
+                            <div className="flex items-center gap-10 text-[11px] font-black tracking-widest whitespace-nowrap">
+                                {mainCategories.map((cat) => (
+                                    <a key={cat} href="#" className="hover:text-orange-600 transition-colors relative group uppercase italic text-sky-900">
+                                        {cat}
+                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-orange-500 transition-all group-hover:w-full"></span>
+                                    </a>
+                                ))}
+                                <a href="#" className="text-red-600 bg-red-50 px-5 py-2 rounded-sm hover:bg-red-600 hover:text-white transition-all italic tracking-widest">ЗНИЖКИ</a>
+                                <a href="#" className="text-sky-700 bg-sky-50 px-5 py-2 rounded-sm hover:bg-sky-700 hover:text-white transition-all italic tracking-widest">БРЕНДИ</a>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* 3. Hero Section */}
+                    <section className="hero-gradient text-white overflow-hidden relative min-h-[65vh] md:min-h-[85vh] flex items-center">
+                        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 pointer-events-none"></div>
+                        <div className="max-w-[1800px] mx-auto px-6 py-12 relative z-10 w-full">
+                            <div className="flex flex-col-reverse md:flex-row items-center justify-between gap-12 lg:gap-20">
+                                <div className="w-full md:w-1/2 space-y-8 md:space-y-12 text-center md:text-left">
+                                    <div className="inline-block"><span className="border-l-4 border-orange-500 bg-orange-500/10 text-orange-400 text-[10px] md:text-xs font-black px-5 py-2.5 rounded-sm uppercase tracking-[0.3em] italic">Сезонний Розпродаж 2024</span></div>
+                                    <h1 className="text-4xl sm:text-6xl lg:text-[9rem] font-black italic leading-[1] lg:leading-[0.85] tracking-tighter">ЯПОНСЬКА <br className="hidden lg:block" /> ЯКІСТЬ <br /><span className="text-gradient-orange">SHIMANO</span></h1>
+                                    <p className="text-slate-300 text-lg md:text-2xl max-w-lg mx-auto md:mx-0 font-bold italic border-l-2 border-slate-700 pl-6 leading-snug">Ексклюзивна знижка <span className="text-orange-500 font-black">15%</span> на легендарні котушки <span className="text-white">Vanquish</span>. Встигніть до кінця тижня!</p>
+                                    <div className="pt-6 md:pt-10 flex flex-col sm:flex-row items-center gap-6 justify-center md:justify-start">
+                                        <button className="bg-orange-500 text-white px-12 py-5 md:px-20 md:py-7 font-black italic rounded-sm shadow-2xl hover:bg-white hover:text-sky-950 transition-all transform hover:-translate-y-1 active:scale-95 uppercase tracking-widest text-sm">В КАТАЛОГ</button>
+                                        <a href="#" className="flex items-center gap-3 text-sm font-black italic uppercase tracking-widest group hover:text-orange-400 transition-colors">Дізнатись більше <Icon name="arrow-right" size={20} className="group-hover:translate-x-2 transition-transform" /></a>
+                                    </div>
+                                </div>
+                                <div className="w-full md:w-1/2 flex justify-center relative scale-90 lg:scale-110">
+                                    <div className="w-64 h-64 md:w-[500px] md:h-[500px] bg-gradient-to-br from-sky-900/40 to-slate-900/60 rounded-full flex items-center justify-center shadow-[0_0_100px_rgba(0,0,0,0.4)] relative border border-white/5" style={{ transform: `translate(${mousePos.x}px, ${mousePos.y}px)`, transition: 'transform 0.15s ease-out' }}>
+                                        <div className="absolute inset-0 border-2 border-dashed border-orange-500/10 rounded-full animate-[spin_60s_linear_infinite]"></div>
+                                        <div style={{ transform: `translate(${mousePos.x * 1.5}px, ${mousePos.y * 1.5}px)`, transition: 'transform 0.15s ease-out' }}>
+                                            <Icon name="fish" size={150} className="md:size-[200px] text-orange-500 opacity-20" strokeWidth={1} />
+                                        </div>
+                                        <div className="absolute -top-4 -right-4 md:top-8 md:right-8 bg-orange-600 text-white w-24 h-24 md:w-36 md:h-36 rounded-full flex flex-col items-center justify-center font-black text-3xl md:text-5xl italic rotate-12 border-4 border-sky-950 shadow-2xl" style={{ transform: `translate(${mousePos.x * 2.5}px, ${mousePos.y * 2.5}px) rotate(12deg)` }}><span className="text-[10px] md:text-xs tracking-[0.4em] opacity-80 mb-1 uppercase">OFF</span>-15%</div>
+                                        <div className="absolute top-1/4 -left-10 md:-left-16 bg-white text-sky-950 px-6 py-3 md:px-10 md:py-5 rounded-sm shadow-2xl text-[10px] md:text-sm font-black tracking-[0.3em] italic uppercase border-l-4 border-orange-500">New Arrival</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* 4. Category Marquee */}
+                    <section className="py-16 border-b border-slate-100 overflow-hidden bg-white">
+                        <div className="animate-marquee gap-8 md:gap-12 py-4">
+                            {[...categoryMarquee, ...categoryMarquee].map((cat, i) => (
+                                <a key={i} href="#" className="group flex flex-col items-center min-w-[120px] md:min-w-[160px]">
+                                    <div className={`w-28 h-28 md:w-44 md:h-44 rounded-full border-2 p-5 md:p-8 mb-4 md:mb-6 transition-all duration-500 overflow-hidden flex items-center justify-center shadow-sm group-hover:shadow-xl group-hover:-translate-y-2 ${cat.highlight === 'red' ? 'border-red-100 bg-red-50/30' : cat.highlight === 'blue' ? 'border-sky-100 bg-sky-50/30' : 'border-slate-100 bg-slate-50/30 group-hover:border-orange-200'}`}>
+                                        <img src={cat.image} alt={cat.name} className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700 mix-blend-multiply" />
+                                    </div>
+                                    <span className={`text-[10px] md:text-[11px] font-black italic uppercase tracking-[0.2em] text-center transition-colors ${cat.highlight === 'red' ? 'text-red-600' : cat.highlight === 'blue' ? 'text-sky-700' : 'text-slate-400 group-hover:text-orange-600'}`}>{cat.name}</span>
+                                </a>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* 5. Just Dropped - Updated with Functional Add to Cart */}
+                    <section className="py-20 md:py-32 px-4 md:px-6 max-w-[1800px] mx-auto text-sky-950">
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 border-b-2 border-slate-100 pb-8 gap-6">
+                            <h2 className="text-4xl md:text-8xl font-black italic tracking-tighter uppercase">Щойно прибули</h2>
+                            <a href="#" className="font-black italic text-sm md:text-base flex items-center gap-3 mb-2 uppercase text-orange-500 hover:text-sky-900 transition-all tracking-widest group">Усі новинки <Icon name="arrow-right" size={24} className="group-hover:translate-x-2 transition-transform" /></a>
+                        </div>
+                        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-6 md:gap-10">
+                            {justDropped.map(p => (
+                                <div key={p.id} className="group cursor-pointer">
+                                    <div className="bg-slate-50 aspect-square relative overflow-hidden mb-6 rounded-md border border-slate-100 shadow-sm group-hover:shadow-lg transition-all duration-500">
+                                        <img src={p.image} className="w-full h-full object-contain p-6 md:p-10 group-hover:scale-105 transition-transform duration-700" />
+                                        <div className="absolute top-3 right-3 flex flex-col gap-2">
+                                            <button className="p-2.5 bg-white/90 rounded-full opacity-100 lg:opacity-0 group-hover:opacity-100 transition-all hover:bg-red-50 hover:text-red-500 shadow-sm"><Icon name="heart" size={18} /></button>
+                                        </div>
+                                        
+                                        {/* Action Button: Add to Cart */}
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); addToCart(); }}
+                                            className="absolute bottom-4 right-4 p-3.5 bg-sky-950 text-white rounded-full opacity-100 lg:opacity-0 group-hover:opacity-100 transition-all hover:bg-orange-500 shadow-xl transform hover:scale-110 active:scale-90"
+                                        >
+                                            <Icon name="shopping-bag" size={18} />
+                                        </button>
+                                        
+                                        <div className="absolute bottom-0 left-0 w-full h-1 bg-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+                                    </div>
+                                    <div className="px-2">
+                                        <p className="text-[10px] font-black text-sky-700 mb-2 tracking-widest uppercase italic border-l-2 border-orange-500 pl-3">{p.brand}</p>
+                                        <h3 className="font-bold text-[14px] md:text-[15px] mb-3 h-12 line-clamp-2 leading-tight uppercase">{p.name}</h3>
+                                        <p className="font-black text-xl md:text-2xl italic text-slate-900">{p.price}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* 6. Footer */}
+                    <footer className="bg-sky-950 text-white pt-24 pb-12 px-6 relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-1 bg-orange-500"></div>
+                        <div className="max-w-[1800px] mx-auto">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-16 md:gap-20 mb-24">
+                                <div className="sm:col-span-2">
+                                    <h2 className="text-4xl md:text-6xl font-black italic mb-10 tracking-[0.2em]">FISHINGSTOCK</h2>
+                                    <p className="text-slate-400 text-sm md:text-base mb-12 leading-relaxed max-w-md font-sans">Експертний магазин рибальського спорядження №1 в Україні. Найкращий вибір японських снастей з гарантією якості та професійною консультацією.</p>
+                                    <div className="flex gap-8">
+                                        <a href="#" className="w-12 h-12 flex items-center justify-center bg-white/5 rounded-full hover:bg-orange-500 transition-all transform hover:-translate-y-2"><Icon name="instagram" size={24} /></a>
+                                        <a href="#" className="w-12 h-12 flex items-center justify-center bg-white/5 rounded-full hover:bg-orange-500 transition-all transform hover:-translate-y-2"><Icon name="facebook" size={24} /></a>
+                                        <a href="#" className="w-12 h-12 flex items-center justify-center bg-white/5 rounded-full hover:bg-orange-500 transition-all transform hover:-translate-y-2"><Icon name="mail" size={24} /></a>
+                                    </div>
+                                </div>
+                                {["Допомога", "Клієнтам", "Магазин"].map((title) => (
+                                    <div key={title}>
+                                        <h4 className="font-black italic text-sm mb-10 tracking-widest uppercase text-orange-400">{title}</h4>
+                                        <ul className="space-y-6 text-[11px] font-black text-slate-400 uppercase italic">
+                                            <li className="hover:text-white cursor-pointer transition-colors flex items-center gap-3 italic tracking-wider"><Icon name="chevron-right" size={12} className="text-orange-500" /> Оплата і доставка</li>
+                                            <li className="hover:text-white cursor-pointer transition-colors flex items-center gap-3 italic tracking-wider"><Icon name="chevron-right" size={12} className="text-orange-500" /> Гарантія та сервіс</li>
+                                            <li className="hover:text-white cursor-pointer transition-colors flex items-center gap-3 italic tracking-wider"><Icon name="chevron-right" size={12} className="text-orange-500" /> Контакти</li>
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-10 text-center">
+                                <p className="text-[10px] text-slate-500 font-black tracking-[0.4em] uppercase italic">© 2024 FISHINGSTOCK UKRAINE. ПРЕМІУМ СНАСТІ ДЛЯ ПРОФЕСІОНАЛІВ.</p>
+                                <div className="flex gap-10 opacity-30 grayscale filter font-black text-[11px] md:text-[13px] uppercase tracking-widest"><span>Visa</span><span>Mastercard</span><span>Privat24</span></div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
